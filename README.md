@@ -34,4 +34,4 @@ See [ROADMAP.md](ROADMAP.md) for the planned feature milestones.
 
 ## Sponsors
 
-Motif wouldn’t have active development without sponsors. Special thanks to kurohigex for sponsoring [Aperture](https://github.com/XDanfr/Aperture) :)
+Motif wouldn’t have active development without sponsors. Special thanks to kurohigex and fenstic for sponsoring [Aperture](https://github.com/XDanfr/Aperture) :)
