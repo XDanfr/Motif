@@ -3,6 +3,8 @@ package me.xdan.motif.ui.home
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -33,71 +35,71 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import me.xdan.motif.model.WallpaperGenerator
+import me.xdan.motif.model.WallpaperProject
+import me.xdan.motif.ui.components.WallpaperCanvasContent
 import me.xdan.motif.ui.theme.MotifTheme
-
-private data class WallpaperPreview(
-    val id: String,
-    val name: String,
-    val variant: Int
-)
-
-private val sampleWallpapers = listOf(
-    WallpaperPreview("tide-pool", "Tide pool", 0),
-    WallpaperPreview("soft-orbit", "Soft orbit", 1),
-    WallpaperPreview("coral-cut", "Coral cut", 2)
-)
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun HomeScreen(
-    onOpenEditor: (origin: String) -> Unit,
+    savedProjects: List<WallpaperProject> = emptyList(),
+    featuredProjects: List<WallpaperProject> = WallpaperGenerator.featuredPresets(),
+    onCreateWallpaper: () -> Unit = {},
+    onRandomWallpaper: () -> Unit = {},
+    onOpenProject: (origin: String, project: WallpaperProject) -> Unit = { _, _ -> },
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item { MotifHeader() }
             item {
                 CreateHero(
-                    onCreateWallpaper = { onOpenEditor("create") },
-                    onRandomWallpaper = { onOpenEditor("surprise") },
+                    onCreateWallpaper = onCreateWallpaper,
+                    onRandomWallpaper = onRandomWallpaper,
                     sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope
+                    animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
-            item {
-                WallpaperSection(
-                    title = "Saved",
-                    subtitle = "Your latest designs",
-                    wallpapers = sampleWallpapers,
-                    originPrefix = "saved",
-                    onOpenEditor = onOpenEditor,
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope
-                )
+            if (savedProjects.isNotEmpty()) {
+                item {
+                    WallpaperSection(
+                        title = "Saved",
+                        subtitle = "${savedProjects.size} ${if (savedProjects.size == 1) "design" else "designs"}",
+                        wallpapers = savedProjects,
+                        originPrefix = "saved",
+                        onOpenProject = onOpenProject,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+                }
             }
             item {
                 WallpaperSection(
                     title = "Featured by Motif",
                     subtitle = "Included offline",
-                    wallpapers = sampleWallpapers.reversed(),
+                    wallpapers = featuredProjects,
                     originPrefix = "featured",
-                    onOpenEditor = onOpenEditor,
+                    onOpenProject = onOpenProject,
                     sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope
+                    animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
         }
@@ -108,42 +110,40 @@ fun HomeScreen(
 private fun MotifHeader() {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
             modifier = Modifier.size(48.dp),
             shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 7.dp),
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = "✦",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
         }
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(
-                text = "Motif",
-                style = MaterialTheme.typography.headlineLarge
-            )
+            Text(text = "Motif", style = MaterialTheme.typography.headlineLarge)
             Text(
                 text = "Make your screen feel like yours",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun CreateHero(
     onCreateWallpaper: () -> Unit,
     onRandomWallpaper: () -> Unit,
     sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?
+    animatedVisibilityScope: AnimatedVisibilityScope?,
 ) {
     Surface(
         modifier = Modifier
@@ -151,7 +151,7 @@ private fun CreateHero(
             .height(250.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Box(Modifier.fillMaxSize()) {
             Box(
@@ -160,24 +160,24 @@ private fun CreateHero(
                     .offset(x = 230.dp, y = (-55).dp)
                     .rotate(22f)
                     .clip(RoundedCornerShape(56.dp, 20.dp, 56.dp, 20.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
             )
             Box(
                 Modifier
                     .size(92.dp)
                     .offset(x = 265.dp, y = 145.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.tertiary)
+                    .background(MaterialTheme.colorScheme.tertiary),
             )
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(24.dp),
-                verticalArrangement = Arrangement.Bottom
+                verticalArrangement = Arrangement.Bottom,
             ) {
                 Text(
                     text = "Start something\nexpressive.",
-                    style = MaterialTheme.typography.displaySmall
+                    style = MaterialTheme.typography.displaySmall,
                 )
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -185,10 +185,11 @@ private fun CreateHero(
                         onClick = onCreateWallpaper,
                         modifier = Modifier.wallpaperSharedBounds(
                             key = "create",
+                            shape = RoundedCornerShape(22.dp, 22.dp, 22.dp, 8.dp),
                             sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope
+                            animatedVisibilityScope = animatedVisibilityScope,
                         ),
-                        shape = RoundedCornerShape(22.dp, 22.dp, 22.dp, 8.dp)
+                        shape = RoundedCornerShape(22.dp, 22.dp, 22.dp, 8.dp),
                     ) {
                         Text("Create wallpaper")
                     }
@@ -196,10 +197,11 @@ private fun CreateHero(
                         onClick = onRandomWallpaper,
                         modifier = Modifier.wallpaperSharedBounds(
                             key = "surprise",
+                            shape = CircleShape,
                             sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope
+                            animatedVisibilityScope = animatedVisibilityScope,
                         ),
-                        shape = CircleShape
+                        shape = CircleShape,
                     ) {
                         Text("Surprise me")
                     }
@@ -209,54 +211,61 @@ private fun CreateHero(
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun WallpaperSection(
     title: String,
     subtitle: String,
-    wallpapers: List<WallpaperPreview>,
+    wallpapers: List<WallpaperProject>,
     originPrefix: String,
-    onOpenEditor: (origin: String) -> Unit,
+    onOpenProject: (origin: String, project: WallpaperProject) -> Unit,
     sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?
+    animatedVisibilityScope: AnimatedVisibilityScope?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom
+            verticalAlignment = Alignment.Bottom,
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(wallpapers) { wallpaper ->
+            itemsIndexed(wallpapers, key = { _, w -> "$originPrefix-${w.id}" }) { index, wallpaper ->
+                val origin = "$originPrefix-${wallpaper.id}"
                 WallpaperCard(
                     wallpaper = wallpaper,
-                    onClick = { onOpenEditor("$originPrefix-${wallpaper.id}") },
-                    sharedTransitionKey = "$originPrefix-${wallpaper.id}",
+                    variant = index % 3,
+                    onClick = { onOpenProject(origin, wallpaper) },
+                    sharedTransitionKey = origin,
                     sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope
+                    animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun WallpaperCard(
-    wallpaper: WallpaperPreview,
+    wallpaper: WallpaperProject,
+    variant: Int,
     onClick: () -> Unit,
     sharedTransitionKey: String,
     sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?
+    animatedVisibilityScope: AnimatedVisibilityScope?,
 ) {
+    val shape = wallpaperShape(variant)
+
     Surface(
         onClick = onClick,
         modifier = Modifier
@@ -264,47 +273,31 @@ private fun WallpaperCard(
             .height(192.dp)
             .wallpaperSharedBounds(
                 key = sharedTransitionKey,
+                shape = shape,
                 sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope
+                animatedVisibilityScope = animatedVisibilityScope,
             ),
-        shape = when (wallpaper.variant) {
-            1 -> RoundedCornerShape(32.dp, 10.dp, 32.dp, 32.dp)
-            2 -> RoundedCornerShape(10.dp, 32.dp, 32.dp, 32.dp)
-            else -> RoundedCornerShape(32.dp, 32.dp, 32.dp, 10.dp)
-        },
-        color = when (wallpaper.variant) {
-            1 -> MaterialTheme.colorScheme.secondaryContainer
-            2 -> MaterialTheme.colorScheme.tertiaryContainer
-            else -> MaterialTheme.colorScheme.primary
-        }
+        shape = shape,
+        shadowElevation = 2.dp,
     ) {
         Box(Modifier.fillMaxSize()) {
+            WallpaperCanvasContent(project = wallpaper)
             Box(
                 Modifier
-                    .size(112.dp)
-                    .offset(x = 62.dp, y = (-24).dp)
-                    .rotate(28f)
-                    .clip(RoundedCornerShape(44.dp, 18.dp, 44.dp, 18.dp))
-                    .background(
-                        when (wallpaper.variant) {
-                            1 -> MaterialTheme.colorScheme.tertiary
-                            else -> MaterialTheme.colorScheme.secondary
-                        }
-                    )
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.52f)))),
             )
             Text(
                 text = wallpaper.name,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(14.dp),
+                    .padding(12.dp),
                 style = MaterialTheme.typography.labelLarge,
-                color = when (wallpaper.variant) {
-                    0 -> MaterialTheme.colorScheme.onPrimary
-                    1 -> MaterialTheme.colorScheme.onSecondaryContainer
-                    else -> MaterialTheme.colorScheme.onTertiaryContainer
-                },
+                color = Color.White,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -314,8 +307,9 @@ private fun WallpaperCard(
 @Composable
 private fun Modifier.wallpaperSharedBounds(
     key: String,
+    shape: Shape,
     sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?
+    animatedVisibilityScope: AnimatedVisibilityScope?,
 ): Modifier {
     if (sharedTransitionScope == null || animatedVisibilityScope == null) {
         return this
@@ -324,17 +318,28 @@ private fun Modifier.wallpaperSharedBounds(
     return with(sharedTransitionScope) {
         this@wallpaperSharedBounds.sharedBounds(
             sharedContentState = rememberSharedContentState(key = "wallpaper-$key"),
-            animatedVisibilityScope = animatedVisibilityScope
+            animatedVisibilityScope = animatedVisibilityScope,
+            boundsTransform = { _, _ ->
+                tween(
+                    durationMillis = 420,
+                    easing = FastOutSlowInEasing,
+                )
+            },
+            clipInOverlayDuringTransition = OverlayClip(clipShape = shape),
         )
     }
+}
+
+private fun wallpaperShape(variant: Int): Shape = when (variant) {
+    1 -> RoundedCornerShape(32.dp, 10.dp, 32.dp, 32.dp)
+    2 -> RoundedCornerShape(10.dp, 32.dp, 32.dp, 32.dp)
+    else -> RoundedCornerShape(32.dp, 32.dp, 32.dp, 10.dp)
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
     MotifTheme {
-        HomeScreen(
-            onOpenEditor = {}
-        )
+        HomeScreen()
     }
 }

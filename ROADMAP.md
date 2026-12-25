@@ -16,48 +16,48 @@
 
 ## Phase 2: First usable editor
 
-- [ ] Render a custom wallpaper canvas
-- [ ] Add circles, rounded rectangles, polygons and lines
-- [ ] Select an object by tapping it
-- [ ] Drag objects around the canvas
-- [ ] Pinch to scale objects
-- [ ] Rotate objects with two-finger gestures
-- [ ] Add, duplicate and delete objects
-- [ ] Add a simple layer list and z-order controls
-- [ ] Add undo and redo
-- [ ] Save and restore a local project
+- [x] Render a custom wallpaper canvas
+- [x] Add circles, rounded rectangles, polygons and lines
+- [x] Select an object by tapping it
+- [x] Drag objects around the canvas
+- [x] Pinch to scale objects
+- [x] Rotate objects with two-finger gestures
+- [x] Add, duplicate and delete objects
+- [x] Add a simple layer list and z-order controls
+- [x] Add undo and redo
+- [x] Save and restore a local project
 
 ## Phase 3: Colours and composition
 
-- [ ] Choose a seed colour
-- [ ] Generate a Material-style tonal palette
-- [ ] Apply palette roles to shapes and backgrounds
+- [x] Choose a seed colour
+- [x] Generate a Material-style tonal palette
+- [x] Apply palette roles to shapes and backgrounds
 - [ ] Support custom colours and complete user palettes
-- [ ] Add opacity, outline, fill and dotted-fill options
-- [ ] Add curated composition presets
-- [ ] Add alignment guides, snapping and safe areas
+- [x] Add opacity, outline, fill and dotted-fill options
+- [x] Add curated composition presets
+- [x] Add alignment guides, snapping and safe areas
 - [ ] Add visual balance and contrast rules
 
 ## Phase 4: Automatic wallpaper generation
 
-- [ ] Add a random wallpaper action from the Home screen
-- [ ] Generate compositions from templates and constraints
-- [ ] Add minimum spacing and canvas-boundary rules
+- [x] Add a random wallpaper action from the Home screen
+- [x] Generate compositions from templates and constraints
+- [x] Add minimum spacing and canvas-boundary rules
 - [ ] Detect approximate shape overlaps
 - [ ] Offer intentional overlap as an optional style
-- [ ] Add generation moods such as Calm, Playful, Bold and Organic
-- [ ] Allow generated wallpapers to be opened in the editor
+- [x] Add generation moods such as Calm, Playful, Bold and Organic
+- [x] Allow generated wallpapers to be opened in the editor
 - [ ] Add regenerate, lock and vary controls
 
 ## Phase 5: Export and device support
 
 - [ ] Detect display dimensions and density
-- [ ] Allow manual canvas dimensions and aspect ratios
-- [ ] Support lock-screen and home-screen exports
-- [ ] Support separate cover and unfolded layouts for foldables
+- [x] Allow manual canvas dimensions and aspect ratios
+- [x] Support lock-screen and home-screen exports
+- [x] Support separate cover and unfolded layouts for foldables
 - [ ] Add wallpaper-safe areas and crop previews
-- [ ] Export PNG files at the selected resolution
-- [ ] Apply wallpapers through Android WallpaperManager
+- [x] Export PNG files at the selected resolution
+- [x] Apply wallpapers through Android WallpaperManager
 - [ ] Add share and save-to-gallery actions
 
 ## Phase 6: Images and richer objects
@@ -72,13 +72,13 @@
 
 ## Phase 7: Home experience and presets
 
-- [ ] Design the Home screen around Saved, Featured and Create
-- [ ] Add saved wallpaper thumbnails
+- [x] Design the Home screen around Saved, Featured and Create
+- [x] Add saved wallpaper thumbnails
 - [ ] Add editable preset collections
 - [ ] Add favourites and recently edited projects
-- [ ] Add a featured section using bundled wallpapers initially
-- [ ] Add a polished empty state
-- [ ] Add a random wallpaper button to the create flow
+- [x] Add a featured section using bundled wallpapers initially
+- [x] Add a polished empty state
+- [x] Add a random wallpaper button to the create flow
 
 ## Phase 8: Quality and accessibility
 
@@ -87,7 +87,7 @@
 - [ ] Add accessibility labels and larger touch targets
 - [ ] Support reduced motion where practical
 - [ ] Optimise rendering and export memory usage
-- [ ] Add automated tests for palette generation and collision rules
+- [x] Add automated tests for palette generation and collision rules
 - [ ] Add UI tests for core editing gestures
 - [ ] Add crash reporting only if it remains privacy-respecting
 
